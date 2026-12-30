@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildReport } from "../src/report.js";
+import { assess, buildReport } from "../src/report.js";
 
 const healthy = { age: 30, temperature: 98.6, blood_pressure: "110/70" };
 
@@ -28,6 +28,26 @@ describe("buildReport", () => {
       { ...healthy, patient_id: "GOOD" },
     ]);
     expect(report.data_quality_issues).toEqual(["BP", "TEMP", "AGE"]);
+  });
+
+  // The brief's own examples of bad data, each in an otherwise healthy patient.
+  it.each([
+    ["blood_pressure", "150/"],
+    ["blood_pressure", "/90"],
+    ["blood_pressure", "INVALID"],
+    ["blood_pressure", "N/A"],
+    ["blood_pressure", ""],
+    ["blood_pressure", null],
+    ["temperature", "TEMP_ERROR"],
+    ["temperature", "invalid"],
+    ["temperature", undefined],
+    ["age", "fifty-three"],
+    ["age", "unknown"],
+    ["age", null],
+  ])("scores %s = %j as 0 and reports it", (field, value) => {
+    const patient = { ...healthy, patient_id: "X", [field]: value };
+    expect(assess(patient)).toMatchObject({ total: 0, hasDataIssue: true });
+    expect(buildReport([patient]).data_quality_issues).toEqual(["X"]);
   });
 
   it("can put a patient with bad data on the other lists too", () => {

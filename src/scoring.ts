@@ -34,7 +34,7 @@ export function scoreBloodPressure(value: unknown): Score {
   return scored(0);
 }
 
-export const FEVER_THRESHOLD_F = 99.6;
+const FEVER_THRESHOLD_F = 99.6;
 const HIGH_FEVER_F = 101;
 
 export function scoreTemperature(value: unknown): Score {

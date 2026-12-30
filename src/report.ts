@@ -1,4 +1,4 @@
-import { FEVER_THRESHOLD_F, scoreAge, scoreBloodPressure, scoreTemperature } from "./scoring.js";
+import { scoreAge, scoreBloodPressure, scoreTemperature } from "./scoring.js";
 import type { Patient, Report } from "./types.js";
 
 const HIGH_RISK_TOTAL = 4;
@@ -9,7 +9,7 @@ export function assess(patient: Patient) {
   const age = scoreAge(patient.age);
   return {
     total: bloodPressure.score + temperature.score + age.score,
-    hasFever: temperature.valid && Number(patient.temperature) >= FEVER_THRESHOLD_F,
+    hasFever: temperature.score > 0, // any temperature points means 99.6°F or higher
     hasDataIssue: !(bloodPressure.valid && temperature.valid && age.valid),
   };
 }

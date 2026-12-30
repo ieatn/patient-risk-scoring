@@ -105,6 +105,12 @@ describe("submitAssessment", () => {
     expect(await submitAssessment(report, options)).toEqual({ success: true });
   });
 
+  it("says the attempt may have counted when the connection drops", async () => {
+    const { fetch, options } = setup(new TypeError("fetch failed"));
+    await expect(submitAssessment(report, options)).rejects.toThrow(/may or may not have counted.*fetch failed/);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
   it("does not resend after a 500, so an attempt is never spent twice", async () => {
     const { fetch, options } = setup(json(500, {}));
     await expect(submitAssessment(report, options)).rejects.toThrow(/500/);

@@ -125,6 +125,8 @@ export function submitAssessment(report: Report, options: ApiOptions): Promise<u
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(report),
+    }).catch((error: Error) => {
+      throw new Error(`submit: no response, so it may or may not have counted (${error.message})`);
     });
     if (response.status === 429) throw new Retryable("HTTP 429", await retryAfterMs(response));
     if (!response.ok) throw new Error(`submit: HTTP ${response.status} ${await response.text()}`);

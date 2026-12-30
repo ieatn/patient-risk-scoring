@@ -4,7 +4,7 @@ Reads patients from a paginated, deliberately unreliable healthcare API (simulat
 
 ## Run it
 
-Needs Node 20.6 or newer.
+Needs Node 22.12 or newer.
 
 ```bash
 npm install
@@ -45,6 +45,7 @@ The brief leaves these open:
 
 - By hand: I worked through patient `DEMO008` with Claude, applying each rule to the raw values (age 59, temperature 102.3, blood pressure 125/82). I got 5, so high risk and fever, which matches the program's output.
 - Automated tests cover every band boundary, split blood pressure stages, every invalid example in the brief, pagination, retries and submission, using a fake API.
+- Edge cases tried deliberately: both sides of every band (99.5/99.6, 100.9/101, age 39/40/65/66, 129/130 and 79/80); split readings such as 135/95; half readings (`150/`, `/90`); text in number fields (`TEMP_ERROR`, `fifty-three`); values JavaScript would silently turn into 0 (`""`, `null`, `[]`, `false`); a patient repeated across pages; a short patient list; a bad API key; and a submission that gets no clear answer.
 - A second scoring script, written separately in Python, produced the same three lists from the downloaded data.
 - Fetching 5 and 20 per page returned the same 47 patients, matching the API's reported total. (The brief says about 50; there is no `DEMO011`.)
 - Three live runs in a row, which hit real `429` and `500`/`503` errors, produced identical lists.
