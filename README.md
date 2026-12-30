@@ -43,6 +43,7 @@ The brief leaves these open:
 
 ## How I verified this
 
+- By hand: I worked through patient `DEMO008` with Claude, applying each rule to the raw values (age 59, temperature 102.3, blood pressure 125/82). I got 5, so high risk and fever, which matches the program's output.
 - Automated tests cover every band boundary, split blood pressure stages, every invalid example in the brief, pagination, retries and submission, using a fake API.
 - A second scoring script, written separately in Python, produced the same three lists from the downloaded data.
 - Fetching 5 and 20 per page returned the same 47 patients, matching the API's reported total. (The brief says about 50; there is no `DEMO011`.)
@@ -52,6 +53,6 @@ Next, with more time: validate value ranges, add a test for request timeouts, an
 
 ## AI usage
 
-I used Claude (Claude Code) to write the code, the tests and this README, and to probe the live API. I chose the language. Claude also ran the checks described above; I did not check patients by hand.
+I used Claude (Claude Code) to write the code, the tests and this README, and to probe the live API. I chose the language. Claude also ran the other checks under "How I verified this".
 
 What it got wrong: the first version was built from the brief alone. It discarded the alternate response layout as unreadable and ignored the `retry_after` field in rate limit errors. The first live run showed "unrecognised response body" warnings; inspecting the raw responses revealed both, and each got a failing test before the fix.
